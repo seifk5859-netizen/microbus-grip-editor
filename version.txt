@@ -1,1 +1,1 @@
-godot-web-v2 2026-12-27
+godot-web-v3-geom
