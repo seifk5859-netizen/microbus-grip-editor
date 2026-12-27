@@ -1,569 +1,220 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>أداة ضبط المسكة والقبضة — ميكروباص مصر</title>
-<style>
-body{font-family:system-ui,Tahoma,sans-serif;background:#10141c;color:#eef2f8;margin:0;padding:14px}
-h1{font-size:21px;margin:4px 0} .sub{color:#aeb9cc;font-size:14px;line-height:1.7}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
-button{background:#1d2638;color:#fff;border:1px solid #3a4a6b;border-radius:10px;padding:9px 14px;font-size:15px;cursor:pointer}
-button.on{background:#e8a13a;color:#171106;font-weight:700}
-.grid{display:grid;grid-template-columns:1fr;gap:14px}@media(min-width:900px){.grid{grid-template-columns:380px 1fr}}
-.card{background:#171e2c;border:1px solid #2b3852;border-radius:14px;padding:14px}
-.row{display:grid;grid-template-columns:170px 1fr 58px;gap:8px;align-items:center;margin:7px 0;font-size:14px}
-input[type=range]{width:100%} h3{color:#f2b04e;margin:16px 0 6px}
-textarea{width:100%;height:150px;background:#0b0f16;color:#bfe3c0;border:1px solid #334;border-radius:10px;direction:ltr}
-.gearbtns{display:flex;gap:8px}.gearbtns button{flex:1;font-size:20px;padding:14px}
-svg{width:100%;height:auto;background:#0d1320;border-radius:12px}
-</style></head><body>
-<h1>🖐️ أداة ضبط المسكة والقبضة — حدّد بنفسك يا سيف</h1>
-<p class="sub">كل صابع ٣ مفاصل (قاعدة/وسط/طرف) × لف/فرد/التواء بالدرجات، مسكة الطارة للإيدين، وقبضة الفتيس في <b>P / R / N / D</b> كل وضع لوحده (مكان العصاية + إزاحة الإيد بالسم + الرسغ + قوة القبضة). لما تخلص دوس <b>تنزيل JSON</b> أو <b>نسخ</b> وابعهتلي، وأركّبه في اللعبة زي ما حددته بالحرف. الزوايا مضافة على المسكة الحالية، والصفر = الحالي.</p>
-<div class="tabs" id="tabs"></div>
-<div class="grid">
-<div class="card">
-<div class="gearbtns" id="gearbtns"></div>
-<svg viewBox="0 0 360 330" id="hand"></svg>
-<p class="sub" id="readout"></p>
-<textarea id="json" readonly></textarea>
-<div class="tabs">
-<button onclick="download()">⬇️ تنزيل grip_pose.json</button>
-<button onclick="copy()">📋 نسخ JSON</button>
-<button onclick="document.getElementById('file').click()">📂 استيراد</button>
-<button onclick="reset()">↩️ رجوع للأصل</button>
-<input type="file" id="file" accept=".json" hidden>
-</div></div>
-<div class="card" id="panel"></div>
-</div>
-<script>
-const DEFAULT={
-  "version": 1,
-  "_doc": "أداة ضبط المسكة: عدّل بالأداة tools/grip_editor أو بإيدك. الإزاحات بالسم والزوايا بالدرجات. wheel palm offset=[على الحافة, لبرا, ناحية السواق]، gear offset=[شمال السواق, فوق, قدام]. كل صابع 3 مفاصل [قاعدة, وسط, طرف] زوايا مضافة على المسكة الحالية.",
-  "wheel": {
-    "left_grip_angle_offset_deg": 0,
-    "right_grip_angle_offset_deg": 0,
-    "curl": 1.32,
-    "spread": 0.22,
-    "left_palm_offset_cm": [
-      0,
-      0,
-      0
-    ],
-    "right_palm_offset_cm": [
-      0,
-      0,
-      0
-    ],
-    "left_wrist_rot_deg": [
-      0,
-      0,
-      0
-    ],
-    "right_wrist_rot_deg": [
-      0,
-      0,
-      0
-    ],
-    "fingers": {
-      "left": {
-        "thumb_curl_deg": [
-          0,
-          0,
-          0
-        ],
-        "thumb_spread_deg": [
-          0,
-          0,
-          0
-        ],
-        "thumb_twist_deg": [
-          0,
-          0,
-          0
-        ],
-        "index_curl_deg": [
-          0,
-          0,
-          0
-        ],
-        "index_spread_deg": [
-          0,
-          0,
-          0
-        ],
-        "index_twist_deg": [
-          0,
-          0,
-          0
-        ],
-        "middle_curl_deg": [
-          0,
-          0,
-          0
-        ],
-        "middle_spread_deg": [
-          0,
-          0,
-          0
-        ],
-        "middle_twist_deg": [
-          0,
-          0,
-          0
-        ],
-        "ring_curl_deg": [
-          0,
-          0,
-          0
-        ],
-        "ring_spread_deg": [
-          0,
-          0,
-          0
-        ],
-        "ring_twist_deg": [
-          0,
-          0,
-          0
-        ],
-        "pinky_curl_deg": [
-          0,
-          0,
-          0
-        ],
-        "pinky_spread_deg": [
-          0,
-          0,
-          0
-        ],
-        "pinky_twist_deg": [
-          0,
-          0,
-          0
-        ]
-      },
-      "right": {
-        "thumb_curl_deg": [
-          0,
-          0,
-          0
-        ],
-        "thumb_spread_deg": [
-          0,
-          0,
-          0
-        ],
-        "thumb_twist_deg": [
-          0,
-          0,
-          0
-        ],
-        "index_curl_deg": [
-          0,
-          0,
-          0
-        ],
-        "index_spread_deg": [
-          0,
-          0,
-          0
-        ],
-        "index_twist_deg": [
-          0,
-          0,
-          0
-        ],
-        "middle_curl_deg": [
-          0,
-          0,
-          0
-        ],
-        "middle_spread_deg": [
-          0,
-          0,
-          0
-        ],
-        "middle_twist_deg": [
-          0,
-          0,
-          0
-        ],
-        "ring_curl_deg": [
-          0,
-          0,
-          0
-        ],
-        "ring_spread_deg": [
-          0,
-          0,
-          0
-        ],
-        "ring_twist_deg": [
-          0,
-          0,
-          0
-        ],
-        "pinky_curl_deg": [
-          0,
-          0,
-          0
-        ],
-        "pinky_spread_deg": [
-          0,
-          0,
-          0
-        ],
-        "pinky_twist_deg": [
-          0,
-          0,
-          0
-        ]
-      }
-    }
-  },
-  "gear": {
-    "curl": 1.55,
-    "spread": 0.22,
-    "palm_offset_cm": [
-      0,
-      0,
-      0
-    ],
-    "wrist_rot_deg": [
-      0,
-      0,
-      0
-    ],
-    "fingers": {
-      "left": {
-        "thumb_curl_deg": [
-          0,
-          0,
-          0
-        ],
-        "thumb_spread_deg": [
-          0,
-          0,
-          0
-        ],
-        "thumb_twist_deg": [
-          0,
-          0,
-          0
-        ],
-        "index_curl_deg": [
-          0,
-          0,
-          0
-        ],
-        "index_spread_deg": [
-          0,
-          0,
-          0
-        ],
-        "index_twist_deg": [
-          0,
-          0,
-          0
-        ],
-        "middle_curl_deg": [
-          0,
-          0,
-          0
-        ],
-        "middle_spread_deg": [
-          0,
-          0,
-          0
-        ],
-        "middle_twist_deg": [
-          0,
-          0,
-          0
-        ],
-        "ring_curl_deg": [
-          0,
-          0,
-          0
-        ],
-        "ring_spread_deg": [
-          0,
-          0,
-          0
-        ],
-        "ring_twist_deg": [
-          0,
-          0,
-          0
-        ],
-        "pinky_curl_deg": [
-          0,
-          0,
-          0
-        ],
-        "pinky_spread_deg": [
-          0,
-          0,
-          0
-        ],
-        "pinky_twist_deg": [
-          0,
-          0,
-          0
-        ]
-      },
-      "right": {
-        "thumb_curl_deg": [
-          0,
-          0,
-          0
-        ],
-        "thumb_spread_deg": [
-          0,
-          0,
-          0
-        ],
-        "thumb_twist_deg": [
-          0,
-          0,
-          0
-        ],
-        "index_curl_deg": [
-          0,
-          0,
-          0
-        ],
-        "index_spread_deg": [
-          0,
-          0,
-          0
-        ],
-        "index_twist_deg": [
-          0,
-          0,
-          0
-        ],
-        "middle_curl_deg": [
-          0,
-          0,
-          0
-        ],
-        "middle_spread_deg": [
-          0,
-          0,
-          0
-        ],
-        "middle_twist_deg": [
-          0,
-          0,
-          0
-        ],
-        "ring_curl_deg": [
-          0,
-          0,
-          0
-        ],
-        "ring_spread_deg": [
-          0,
-          0,
-          0
-        ],
-        "ring_twist_deg": [
-          0,
-          0,
-          0
-        ],
-        "pinky_curl_deg": [
-          0,
-          0,
-          0
-        ],
-        "pinky_spread_deg": [
-          0,
-          0,
-          0
-        ],
-        "pinky_twist_deg": [
-          0,
-          0,
-          0
-        ]
-      }
-    },
-    "positions": {
-      "P": {
-        "lever_y": 1.0,
-        "hand_offset_cm": [
-          0,
-          0,
-          0
-        ],
-        "wrist_rot_deg": [
-          0,
-          0,
-          0
-        ],
-        "curl_offset": 0
-      },
-      "R": {
-        "lever_y": 0.34,
-        "hand_offset_cm": [
-          0,
-          0,
-          0
-        ],
-        "wrist_rot_deg": [
-          0,
-          0,
-          0
-        ],
-        "curl_offset": 0
-      },
-      "N": {
-        "lever_y": -0.34,
-        "hand_offset_cm": [
-          0,
-          0,
-          0
-        ],
-        "wrist_rot_deg": [
-          0,
-          0,
-          0
-        ],
-        "curl_offset": 0
-      },
-      "D": {
-        "lever_y": -1.0,
-        "hand_offset_cm": [
-          0,
-          0,
-          0
-        ],
-        "wrist_rot_deg": [
-          0,
-          0,
-          0
-        ],
-        "curl_offset": 0
-      }
-    }
-  }
-};
-let cfg=structuredClone(DEFAULT), tab='wheel', gear='D';
-const FINGERS=[['thumb','الإبهام'],['index','السبابة'],['middle','الوسطى'],['ring','البنصر'],['pinky','الخنصر']];
-const JOINTS=['القاعدة','الوسط','الطرف'];
-const TABS=[['wheel','مسكة الطارة'],['gear','الفتيس P-R-N-D'],['fwheel','صوابع الطارة'],['fgear','صوابع الفتيس']];
-function get(p){let c=cfg;for(const k of p)c=c[k];return c}
-function set(p,v){let c=cfg;for(let i=0;i<p.length-1;i++)c=c[p[i]];c[p[p.length-1]]=v;draw()}
-function slider(parent,label,path,lo,hi,step){
- const r=document.createElement('div');r.className='row';
- r.innerHTML=`<span>${label}</span>`;
- const s=document.createElement('input');s.type='range';s.min=lo;s.max=hi;s.step=step;s.value=get(path);
- const v=document.createElement('b');v.textContent=(+s.value).toFixed(2);
- s.oninput=()=>{v.textContent=(+s.value).toFixed(2);set(path,+s.value)};
- r.append(s,v);parent.append(r);
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>أداة مسكة الميكروباص</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
 }
-function head(parent,t){const h=document.createElement('h3');h.textContent=t;parent.append(h)}
-function build(){
- const tabs=document.getElementById('tabs');tabs.innerHTML='';
- for(const [id,name] of TABS){const b=document.createElement('button');b.textContent=name;
-  b.className=tab===id?'on':'';b.onclick=()=>{tab=id;build()};tabs.append(b)}
- const gb=document.getElementById('gearbtns');gb.innerHTML='';
- for(const g of ['P','R','N','D']){const b=document.createElement('button');b.textContent=g;
-  b.className=gear===g?'on':'';b.onclick=()=>{gear=g;build()};gb.append(b)}
- const p=document.getElementById('panel');p.innerHTML='';
- if(tab==='wheel'){
-  slider(p,'قوة لف الصوابع curl',['wheel','curl'],0,2.2,.01);
-  slider(p,'ضم الصوابع على بعض',['wheel','spread'],0,.6,.01);
-  slider(p,'مكان مسكة الشمال على الحافة °',['wheel','left_grip_angle_offset_deg'],-60,60,.5);
-  slider(p,'مكان مسكة اليمين على الحافة °',['wheel','right_grip_angle_offset_deg'],-60,60,.5);
-  for(const [side,name] of [['left','الشمال'],['right','اليمين']]){
-   head(p,'كف الإيد '+name);
-   slider(p,'إزاحة على الحافة سم',['wheel',side+'_palm_offset_cm',0],-8,8,.1);
-   slider(p,'إزاحة لبرا سم',['wheel',side+'_palm_offset_cm',1],-8,8,.1);
-   slider(p,'إزاحة ناحية السواق سم',['wheel',side+'_palm_offset_cm',2],-8,8,.1);
-   slider(p,'ميل الرسغ °',['wheel',side+'_wrist_rot_deg',0],-70,70,.5);
-   slider(p,'لف الرسغ °',['wheel',side+'_wrist_rot_deg',1],-70,70,.5);
-   slider(p,'برم الرسغ °',['wheel',side+'_wrist_rot_deg',2],-70,70,.5);
-  }
- } else if(tab==='gear'){
-  slider(p,'قوة قبضة الكورة curl',['gear','curl'],0,2.4,.01);
-  slider(p,'ضم الصوابع على بعض',['gear','spread'],0,.6,.01);
-  head(p,'إيد الفتيس عمومًا');
-  slider(p,'إزاحة شمال/يمين سم',['gear','palm_offset_cm',0],-8,8,.1);
-  slider(p,'إزاحة فوق/تحت سم',['gear','palm_offset_cm',1],-8,8,.1);
-  slider(p,'إزاحة قدام/ورا سم',['gear','palm_offset_cm',2],-8,8,.1);
-  slider(p,'ميل الرسغ °',['gear','wrist_rot_deg',0],-70,70,.5);
-  slider(p,'لف الرسغ °',['gear','wrist_rot_deg',1],-70,70,.5);
-  slider(p,'برم الرسغ °',['gear','wrist_rot_deg',2],-70,70,.5);
-  for(const g of ['P','R','N','D']){
-   head(p,'وضع '+g+' لوحده');
-   slider(p,'مكان العصاية على البوابة',['gear','positions',g,'lever_y'],-1.2,1.2,.01);
-   slider(p,'إزاحة الإيد شمال/يمين سم',['gear','positions',g,'hand_offset_cm',0],-8,8,.1);
-   slider(p,'إزاحة الإيد فوق/تحت سم',['gear','positions',g,'hand_offset_cm',1],-8,8,.1);
-   slider(p,'إزاحة الإيد قدام/ورا سم',['gear','positions',g,'hand_offset_cm',2],-8,8,.1);
-   slider(p,'ميل رسغ الوضع °',['gear','positions',g,'wrist_rot_deg',0],-70,70,.5);
-   slider(p,'لف رسغ الوضع °',['gear','positions',g,'wrist_rot_deg',1],-70,70,.5);
-   slider(p,'برم رسغ الوضع °',['gear','positions',g,'wrist_rot_deg',2],-70,70,.5);
-   slider(p,'قوة قبضة الوضع ±',['gear','positions',g,'curl_offset'],-1,1,.01);
-  }
- } else {
-  const ctx=tab==='fwheel'?'wheel':'gear';
-  for(const [side,name] of [['left','الإيد الشمال'],['right','الإيد اليمين']]){
-   if(ctx==='gear'&&side==='left')continue;
-   head(p,name+' — زوايا مضافة');
-   for(const [f,fname] of FINGERS){
-    head(p,fname);
-    for(let j=0;j<3;j++){
-     slider(p,JOINTS[j]+' لف °',[ctx,'fingers',side,f+'_curl_deg',j],-100,100,.5);
-     slider(p,JOINTS[j]+' فرد/ضم °',[ctx,'fingers',side,f+'_spread_deg',j],-60,60,.5);
-     slider(p,JOINTS[j]+' التواء °',[ctx,'fingers',side,f+'_twist_deg',j],-60,60,.5);
-    }
-   }
-  }
- }
- draw();
+
+body {
+	color: white;
+	background-color: black;
+	overflow: hidden;
+	touch-action: none;
 }
-function draw(){
- document.getElementById('json').value=JSON.stringify(cfg,null,2);
- const ctx=(tab==='gear'||tab==='fgear')?'gear':'wheel';
- const baseCurl=cfg[ctx].curl+(ctx==='gear'?cfg.gear.positions[gear].curl_offset:0);
- // رسم إيد يمين: كل صابع ٣ عقل بتتلف بزاوية المسكة + إضافتك
- let s='';
- if(ctx==='wheel'){s+=`<circle cx="180" cy="165" r="118" fill="none" stroke="#5b6b88" stroke-width="17"/>
-  <circle cx="180" cy="165" r="34" fill="#26324a"/><text x="180" y="172" fill="#dfe7f5" font-size="17" text-anchor="middle">الطارة</text>`}
- else{const ly=cfg.gear.positions[gear].lever_y, ky=70+(1-ly)/2*150;
-  s+=`<rect x="160" y="45" width="40" height="210" rx="18" fill="#26324a"/>`;
-  ['P','R','N','D'].forEach((g,i)=>{const y=70+i*50;
-   s+=`<text x="135" y="${y+6}" fill="${g===gear?'#f2b04e':'#8fa0bd'}" font-size="21" font-weight="700">${g}</text>`});
-  s+=`<line x1="180" y1="285" x2="180" y2="${ky}" stroke="#9fb2d0" stroke-width="11"/>
-      <circle cx="180" cy="${ky}" r="27" fill="#39496a" stroke="#d7e2f2" stroke-width="3"/>`}
- const palmX=ctx==='wheel'?255:180, palmY=ctx==='wheel'?120:105;
- const lens=[34,27,21], starts=[[-52,28],[-30,-6],[-6,-14],[18,-10],[40,2]];
- FINGERS.forEach(([f,name],fi)=>{
-  let x=palmX+starts[fi][0], y=palmY+starts[fi][1];
-  let ang=(fi===0?115:205+fi*13)*Math.PI/180;
-  let pts=`${x},${y}`;
-  for(let j=0;j<3;j++){
-   const add=cfg[ctx].fingers.right[f+'_curl_deg'][j];
-   const spread=cfg[ctx].fingers.right[f+'_spread_deg'][j];
-   ang+=(baseCurl*[38,62,72][j]*(fi===0?.55:1)+add+spread*.4)*Math.PI/180*(ctx==='wheel'?1:-1);
-   x+=Math.cos(ang)*lens[j]; y+=Math.sin(ang)*lens[j];
-   pts+=` ${x.toFixed(1)},${y.toFixed(1)}`;
-   s+=`<circle cx="${x}" cy="${y}" r="6" fill="#f2b04e"/>`;
-  }
-  s+=`<polyline points="${pts}" fill="none" stroke="#e8b07d" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>`;
- });
- s+=`<ellipse cx="${palmX}" cy="${palmY+34}" rx="52" ry="42" fill="#e8b07d"/>`;
- document.getElementById('hand').innerHTML=s;
- document.getElementById('readout').textContent=ctx==='wheel'
-  ?`مسكة الطارة: curl=${cfg.wheel.curl} — شمال ${cfg.wheel.left_grip_angle_offset_deg}° يمين ${cfg.wheel.right_grip_angle_offset_deg}°`
-  :`وضع ${gear}: العصاية lever_y=${cfg.gear.positions[gear].lever_y} — قبضة ${(cfg.gear.curl+cfg.gear.positions[gear].curl_offset).toFixed(2)}`;
+
+#canvas {
+	display: block;
 }
-function download(){const a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob([JSON.stringify(cfg,null,2)],{type:'application/json'}));
- a.download='grip_pose.json';a.click()}
-function copy(){navigator.clipboard.writeText(JSON.stringify(cfg,null,2));alert('اتنسخ — ابعته في الشات')}
-function reset(){cfg=structuredClone(DEFAULT);build()}
-document.getElementById('file').onchange=e=>{e.target.files[0].text().then(t=>{cfg=JSON.parse(t);build()})};
-build();
-</script></body></html>
+
+#canvas:focus {
+	outline: none;
+}
+
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
+
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
+}
+
+#status {
+	background-color: #242424;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+}
+
+#status-splash {
+	max-height: 100%;
+	max-width: 100%;
+	margin: auto;
+}
+
+#status-splash.show-image--false {
+	display: none;
+}
+
+#status-splash.fullsize--true {
+	height: 100%;
+	width: 100%;
+	object-fit: contain;
+}
+
+#status-splash.use-filter--false {
+	image-rendering: pixelated;
+}
+
+#status-progress, #status-notice {
+	display: none;
+}
+
+#status-progress {
+	bottom: 10%;
+	width: 50%;
+	margin: 0 auto;
+}
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
+}
+		</style>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
+			<progress id="status-progress"></progress>
+			<div id="status-notice"></div>
+		</div>
+
+		<script src="index.js"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":27530788,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+			let serviceWorkerRegistrationPromise;
+			try {
+				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
+			} catch (err) {
+				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+			}
+			// There's a chance that installing the service worker would fix the issue
+			Promise.race([
+				serviceWorkerRegistrationPromise.then((registration) => {
+					if (registration != null) {
+						return Promise.reject(new Error('Service worker already exists.'));
+					}
+					return registration;
+				}).then(() => engine.installServiceWorker()),
+				// For some reason, `getRegistration()` can stall
+				new Promise((resolve) => {
+					setTimeout(() => resolve(), 2000);
+				}),
+			]).then(() => {
+				// Reload if there was no error.
+				window.location.reload();
+			}).catch((err) => {
+				console.error('Error while registering service worker:', err);
+			});
+		} else {
+			// Display the message as usual
+			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			displayFailureNotice(missingMsg + missing.join('\n'));
+		}
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.value = current;
+					statusProgress.max = total;
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
+</html>
+
